@@ -42,6 +42,8 @@ def hash_blocks(blocks):
 def merkle_tree(hashes):
     hs = list(hashes)
     N = len(hashes)
+    levels = []
+    levels.append(hs[:N])
     while N>1:
         isOdd = False
         if N % 2 == 1:
@@ -54,7 +56,8 @@ def merkle_tree(hashes):
             N = N // 2 + 1
         else:
             N = N // 2
-    return hs[0]
+        levels.append(hs[:N])
+    return levels
 
 
 def sign(root, private_key_path):
@@ -72,7 +75,7 @@ if __name__ == "__main__":
     image = upload(path)
     blocks = divide(image)
     hashes = hash_blocks(blocks)
-    root = merkle_tree(hashes)
+    root = merkle_tree(hashes)[-1][0]
     signature = sign(root, HERE / "private_key.pem")
 
     print(f"Blocks: {len(blocks)}")
